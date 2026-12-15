@@ -1,0 +1,23 @@
+spring:
+  application:
+    name: main-module
+
+  config:
+    import: optional:file:../.env[.properties]
+
+  datasource:
+    url: jdbc:mysql://localhost:3307/my_web_service?serverTimezone=Asia/Seoul
+    username: myapp
+    password: ${MYSQL_PASSWORD}
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
