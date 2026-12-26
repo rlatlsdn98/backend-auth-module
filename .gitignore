@@ -41,3 +41,38 @@ out/
 .env.*
 !.env.example
 .DS_Store
+
+# Local credentials and OAuth exports
+client_secret*.json
+credentials.json
+token.json
+*-firebase-adminsdk-*.json
+service-account*.json
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+
+# Local HTTP sessions and request captures
+http-client.private.env.json
+.http-client/
+*.har
+cookies.txt
+
+# Local database backups (keep Flyway migrations tracked)
+*.dump
+*.sql.gz
+dump*.sql
+backup*.sql
+
+# Spring profiles and JVM diagnostics containing local data
+application-local*.yml
+application-local*.yaml
+application-local*.properties
+application-secrets.yml
+application-secrets.yaml
+application-secrets.properties
+*.log
+*.hprof
