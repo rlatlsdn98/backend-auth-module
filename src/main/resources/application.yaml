@@ -25,3 +25,8 @@ spring:
 logging:
   pattern:
     level: "%5p [traceId=%X{traceId:-none}]"
+server:
+  tomcat:
+    use-relative-redirects: true
+  address: ${SERVER_ADDRESS:127.0.0.1}
+  port: ${SERVER_PORT:8081}

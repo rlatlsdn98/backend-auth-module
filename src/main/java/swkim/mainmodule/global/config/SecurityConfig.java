@@ -69,8 +69,8 @@ public class SecurityConfig {
                         "/api/auth/csrf"
                 ).permitAll()
 
-                .requestMatchers("/api/admin/**")
-                .hasRole("ADMIN")
+                .requestMatchers(HttpMethod.GET, "/api/auth/me").authenticated()
+                .requestMatchers("/api/**", "/internal/**").denyAll()
 
                 .anyRequest().authenticated()
                 )

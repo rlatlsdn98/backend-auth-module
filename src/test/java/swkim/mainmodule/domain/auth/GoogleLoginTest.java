@@ -34,6 +34,8 @@ import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.security.web.context.HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest(properties = {
@@ -119,6 +121,15 @@ class GoogleLoginTest {
             var account = users.findByIssuerAndSubject(issuer, subject).orElseThrow();
             assertThat(account.getEmail()).isEqualTo("login@example.invalid");
             assertThat(account.getDisplayName()).isEqualTo("Login Test");
+            mvc.perform(get("/api/auth/me")).andExpect(status().isUnauthorized());
+            mvc.perform(get("/api/auth/me").session(session)).andExpect(status().isOk());
+            mvc.perform(get("/api/unregistered").session(session)).andExpect(status().isForbidden());
+            mvc.perform(get("/internal/accounts").session(session)).andExpect(status().isForbidden());
+            mvc.perform(post("/api/auth/logout").session(session)).andExpect(status().isForbidden());
+            mvc.perform(get("/api/auth/me").session(session)).andExpect(status().isOk());
+            mvc.perform(post("/api/auth/logout").session(session).with(csrf()))
+                    .andExpect(status().isNoContent());
+            assertThat(session.isInvalid()).isTrue();
         } finally {
             users.findByIssuerAndSubject(issuer, subject).ifPresent(users::delete);
         }

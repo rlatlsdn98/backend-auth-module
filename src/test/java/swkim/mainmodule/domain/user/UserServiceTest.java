@@ -24,14 +24,38 @@ public class UserServiceTest {
     private JdbcTemplate jdbcTemplate;
 
     private final String issuer = "https://example.invalid";
+    private final String otherIssuer = "https://other.example.invalid";
     private final String subject = UUID.randomUUID().toString();
 
     @AfterEach
     void tearDown() {
         jdbcTemplate.update(
-                "DELETE FROM users WHERE issuer = ? AND subject = ?",
-                issuer, subject
+                "DELETE FROM users WHERE issuer IN (?, ?) AND subject = ?",
+                issuer, otherIssuer, subject
         );
+    }
+
+    @Test
+    void 이메일과_subject가_같아도_제공자별로_계정과_권한을_분리한다() {
+        String email = "same@example.com";
+        User first = userService.loginOrRegister(issuer, subject, email, "첫 계정");
+        jdbcTemplate.update("UPDATE users SET role = 'ADMIN', status = 'SUSPENDED' WHERE id = ?",
+                first.getId());
+
+        User second = userService.loginOrRegister(otherIssuer, subject, email, "둘째 계정");
+        assertThat(second.getId()).isNotEqualTo(first.getId());
+        assertThat(second.getRole()).isEqualTo(UserRole.USER);
+        assertThat(second.getStatus()).isEqualTo(UserStatus.ACTIVE);
+        assertThat(userService.loginOrRegister(otherIssuer, subject, email, "이름 변경").getId())
+                .isEqualTo(second.getId());
+        assertThat(userService.findActiveUser(otherIssuer, subject).orElseThrow().getDisplayName())
+                .isEqualTo("이름 변경");
+        assertThat(userService.findActiveUser(issuer, subject)).isEmpty();
+        assertThatThrownBy(() -> userService.loginOrRegister(issuer, subject, email, "첫 계정"))
+                .isInstanceOf(AccountSuspendedException.class);
+        User original = userRepository.findByIssuerAndSubject(issuer, subject).orElseThrow();
+        assertThat(original.getDisplayName()).isEqualTo("첫 계정");
+        assertThat(original.getRole()).isEqualTo(UserRole.ADMIN);
     }
 
     @Test
